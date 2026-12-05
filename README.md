@@ -16,21 +16,23 @@ Test-Path .\Dockerfile
 
 `Test-Path` should print `True`. Docker Desktop must be running for Docker commands.
 
-## One-command run (assignment requirement)
+## One-command Docker run with dashboard
 
-From the repository root, with Docker Desktop running, copy and run this single line in Windows PowerShell:
+From the repository root, with Docker Desktop running, run this in Windows PowerShell:
 
 ```powershell
-docker build -t yubi-mm .; if ($LASTEXITCODE -eq 0) { docker run --rm yubi-mm }
+./start.ps1
 ```
 
-It builds the pinned Python `3.12.7` image, runs the automated invariant tests, then executes the seeded `calm`, `jump`, and `toxic` simulations and prints metrics. The full test-and-simulation run completes well within the assignment's three-minute limit on the development environment; Docker image build time depends on the machine and network.
+It builds the pinned Python `3.12.7` image, starts the web dashboard in Docker, waits for it to respond, and opens it in your browser. The dashboard automatically runs the full 1,500-step `jump` scenario (seed 202) and presents the metrics and charts. Use the controls to switch scenarios or rerun with different settings. Docker Desktop must be running. To stop the container, run `docker stop yubi-mm-desk`.
 
-On macOS/Linux, the equivalent one-line command is:
+For macOS/Linux, build and run the dashboard with:
 
 ```bash
-docker build -t yubi-mm . && docker run --rm yubi-mm
+docker build -t yubi-mm . && docker run --rm -p 8765:8765 yubi-mm
 ```
+
+Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in your browser.
 
 If Docker Desktop reports that Virtual Machine Platform is not enabled, Docker cannot start on that Windows installation until the Windows feature is enabled and the machine is restarted. To run without Docker, use the Python setup below; `python run.py` runs the tests and simulation directly.
 ## Run locally with Python
@@ -48,7 +50,7 @@ python run.py
 
 ## View the interactive frontend
 
-The dashboard lets you select a scenario and inspect the simulated market and agent behavior in a browser.
+The dashboard is the default Docker output. To launch it directly from a Python checkout, run `python run_ui.py` and open the local URL it prints.
 
 With Python dependencies installed, start it from the repository root:
 
@@ -57,14 +59,6 @@ python run_ui.py
 ```
 
 Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Keep the terminal open while using the dashboard; press `Ctrl+C` to stop the server.
-
-To run the dashboard in Docker, build the image as shown above, then run:
-
-```powershell
-docker run --rm -p 8765:8765 yubi-mm python run_ui.py --host 0.0.0.0 --no-browser
-```
-
-Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in your browser. This command serves the frontend instead of running the default tests and tournament.
 
 ## Other useful commands
 

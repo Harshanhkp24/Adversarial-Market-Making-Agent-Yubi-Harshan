@@ -13,4 +13,5 @@ COPY pyproject.toml run.py run_ui.py Makefile README.md SUBMISSION.md ./
 COPY src ./src
 COPY tests ./tests
 
-CMD ["python", "run.py"]
+EXPOSE 8765
+CMD ["python", "run_ui.py", "--host", "0.0.0.0", "--no-browser"]
