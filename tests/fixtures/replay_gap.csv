@@ -1,0 +1,6 @@
+ts_ns,seq,event_type,side,price,size,bid_price,bid_size,ask_price,ask_size,aggressor_side
+1000000000,1,L2,BUY,99.98,5,,,,,
+1005000000,2,L2,SELL,100.02,5,,,,,
+1010000000,,TRADE,,99.98,2,,,,,SELL
+1015000000,4,L2,BUY,99.99,3,,,,,
+1020000000,,TRADE,,99.99,5,,,,,SELL

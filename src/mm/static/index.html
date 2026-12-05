@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yubi Problem 3 — Adversarial Market-Making Desk</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #172033;
+      --border: #23304a;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --emerald: #22c55e;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --coral: #fb7185;
+      --sky: #38bdf8;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    label.ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    select, input[type="number"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      min-width: 76px;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover { background: #1e2a42; border-color: #3a4f78; }
+    button.primary {
+      background: #0f766e;
+      border-color: #14b8a6;
+      color: #fff;
+    }
+    button.primary:hover { background: #115e59; }
+    .playback {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: #0e1420;
+      border-bottom: 1px solid var(--border);
+    }
+    .scrubber-wrap {
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--teal);
+    }
+    main {
+      padding: 14px 18px 24px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .kpi-strip {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi .k-label { font-size: 11px; color: var(--muted); }
+    .kpi .k-val { font-size: 17px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .span-8 { grid-column: span 8; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+    @media (max-width: 980px) {
+      .span-8, .span-4, .span-6 { grid-column: span 12; }
+    }
+    canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      background: #0a0e16;
+      border-radius: 6px;
+    }
+    .ladder {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ladder-box {
+      background: #0a0e16;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .ladder-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(35, 48, 74, 0.45);
+    }
+    .ladder-row:last-child { border-bottom: none; }
+    .pos { color: var(--emerald); }
+    .neg { color: var(--coral); }
+    .amber { color: var(--amber); }
+    .teal { color: var(--teal); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>YUBI PROBLEM 3 // ADVERSARIAL MARKET-MAKING DESK</h1>
+      <span>Harshan Kumar Potti (VIT Bhopal | 23BAI10451) — Microprice + O(1) Hawkes + VPIN ASQuoter vs NaiveMM</span>
+    </div>
+    <div class="controls">
+      <label class="ctrl">Regime
+        <select id="scenario">
+          <option value="calm">calm (seed 101)</option>
+          <option value="jump">jump (seed 202)</option>
+          <option value="toxic" selected>toxic (seed 303)</option>
+        </select>
+      </label>
+      <label class="ctrl">Seed
+        <input id="seed" type="number" value="303" />
+      </label>
+      <label class="ctrl">Steps
+        <input id="steps" type="number" value="600" min="50" max="2000" step="50" />
+      </label>
+      <label class="ctrl">Delay
+        <input id="delay" type="number" value="0" min="0" max="10" />
+      </label>
+      <label class="ctrl">Q_max
+        <input id="qmax" type="number" value="20" min="2" max="100" />
+      </label>
+      <button id="runBtn" class="primary">Run Simulation</button>
+    </div>
+  </header>
+
+  <div class="playback">
+    <button id="playBtn">Play</button>
+    <button id="stepBtn">Step +1</button>
+    <button id="resetBtn">Reset t=0</button>
+    <button id="endBtn">Jump to End</button>
+    <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+      Speed
+      <select id="speed">
+        <option value="1">1 step/tick</option>
+        <option value="4" selected>4 steps/tick</option>
+        <option value="12">12 steps/tick</option>
+        <option value="30">30 steps/tick</option>
+      </select>
+    </label>
+    <div class="scrubber-wrap">
+      <span id="stepLabel">t = 0 / 0</span>
+      <input id="scrubber" type="range" min="0" max="0" value="0" />
+      <span id="timeLabel">0.00s</span>
+    </div>
+  </div>
+
+  <main>
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <section class="card span-8">
+      <div class="card-head">
+        <span>Book Quotes, Microprice &amp; Latent Fair Value</span>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--teal)"></i>AS Bid/Ask Band</span>
+          <span><i class="dot" style="background:var(--sky)"></i>P_micro</span>
+          <span><i class="dot" style="background:var(--amber)"></i>Latent Fair Value</span>
+          <span><i class="dot" style="background:var(--emerald)"></i>Buy Print</span>
+          <span><i class="dot" style="background:var(--coral)"></i>Sell Print</span>
+        </div>
+      </div>
+      <canvas id="priceCanvas"></canvas>
+    </section>
+
+    <section class="card span-4">
+      <div class="card-head">
+        <span>Live Step Snapshot &amp; Quote Ladder</span>
+        <span id="snapStep" style="color:var(--muted);font-weight:400;">step 0</span>
+      </div>
+      <div class="ladder" id="ladder"></div>
+      <canvas id="toxCanvas" style="height:120px;"></canvas>
+    </section>
+
+    <section class="card span-6">
+      <div class="card-head">
+        <span>Cumulative Equity ($): ASQuoter vs NaiveMM</span>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--emerald)"></i>ASQuoter</span>
+          <span><i class="dot" style="background:var(--coral)"></i>NaiveMM</span>
+        </div>
+      </div>
+      <canvas id="eqCanvas"></canvas>
+    </section>
+
+    <section class="card span-6">
+      <div class="card-head">
+        <span>Signed Inventory vs RiskGate ±Q_max</span>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--teal)"></i>ASQuoter q_t</span>
+          <span><i class="dot" style="background:var(--coral)"></i>NaiveMM q_t</span>
+          <span><i class="dot" style="background:var(--amber)"></i>±Q_max Gate</span>
+        </div>
+      </div>
+      <canvas id="invCanvas"></canvas>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_SEEDS = { calm: 101, jump: 202, toxic: 303 };
+    let data = null;
+    let cursor = 0;
+    let playing = false;
+    let timer = null;
+
+    const el = (id) => document.getElementById(id);
+
+    el("scenario").addEventListener("change", () => {
+      el("seed").value = DEFAULT_SEEDS[el("scenario").value] ?? 101;
+    });
+
+    async function runSimulation() {
+      stopPlay();
+      const params = new URLSearchParams({
+        scenario: el("scenario").value,
+        seed: el("seed").value,
+        steps: el("steps").value,
+        delay_steps: el("delay").value,
+        q_max: el("qmax").value,
+      });
+      el("runBtn").textContent = "Running...";
+      el("runBtn").disabled = true;
+      try {
+        const res = await fetch("/api/run?" + params.toString());
+        data = await res.json();
+        const maxIdx = Math.max(0, data.trace.length - 1);
+        el("scrubber").max = maxIdx;
+        cursor = maxIdx;
+        el("scrubber").value = cursor;
+        renderAll();
+      } finally {
+        el("runBtn").textContent = "Run Simulation";
+        el("runBtn").disabled = false;
+      }
+    }
+
+    function stopPlay() {
+      playing = false;
+      el("playBtn").textContent = "Play";
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function togglePlay() {
+      if (!data || !data.trace.length) return;
+      if (playing) { stopPlay(); return; }
+      if (cursor >= data.trace.length - 1) cursor = 0;
+      playing = true;
+      el("playBtn").textContent = "Pause";
+      timer = setInterval(() => {
+        const spd = parseInt(el("speed").value, 10) || 1;
+        cursor = Math.min(data.trace.length - 1, cursor + spd);
+        el("scrubber").value = cursor;
+        renderAll();
+        if (cursor >= data.trace.length - 1) stopPlay();
+      }, 45);
+    }
+
+    el("runBtn").addEventListener("click", runSimulation);
+    el("playBtn").addEventListener("click", togglePlay);
+    el("stepBtn").addEventListener("click", () => {
+      stopPlay();
+      if (!data) return;
+      cursor = Math.min(data.trace.length - 1, cursor + 1);
+      el("scrubber").value = cursor;
+      renderAll();
+    });
+    el("resetBtn").addEventListener("click", () => {
+      stopPlay();
+      cursor = 0;
+      el("scrubber").value = 0;
+      renderAll();
+    });
+    el("endBtn").addEventListener("click", () => {
+      stopPlay();
+      if (!data) return;
+      cursor = data.trace.length - 1;
+      el("scrubber").value = cursor;
+      renderAll();
+    });
+    el("scrubber").addEventListener("input", (e) => {
+      stopPlay();
+      cursor = parseInt(e.target.value, 10) || 0;
+      renderAll();
+    });
+
+    function sizeCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(200, Math.floor(rect.width * dpr));
+      const h = Math.max(100, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function renderAll() {
+      if (!data || !data.trace.length) return;
+      const slice = data.trace.slice(0, cursor + 1);
+      const cur = slice[slice.length - 1];
+      el("stepLabel").textContent = `t = ${cur.t} / ${data.trace.length - 1}`;
+      el("timeLabel").textContent = `${cur.time_s.toFixed(2)}s`;
+      el("snapStep").textContent = `step ${cur.t} (${data.scenario})`;
+      renderKpis(cur);
+      renderLadder(cur);
+      renderPriceChart(slice);
+      renderEquityChart(slice);
+      renderInvChart(slice);
+      renderToxChart(slice);
+    }
+
+    function renderKpis(cur) {
+      const mm = data.mm;
+      const nv = data.baseline_naive_mm;
+      const pnlCls = (v) => (v >= 0 ? "pos" : "neg");
+      const items = [
+        {
+          label: "ASQuoter Equity (t)",
+          val: `$${cur.mm_eq.toFixed(2)}`,
+          cls: pnlCls(cur.mm_eq),
+          sub: `Terminal: $${mm.terminal_pnl.toFixed(2)} | Sharpe: ${mm.per_step_sharpe.toFixed(3)}`,
+        },
+        {
+          label: "NaiveMM Equity (t)",
+          val: `$${cur.naive_eq.toFixed(2)}`,
+          cls: pnlCls(cur.naive_eq),
+          sub: `Terminal: $${nv.terminal_pnl.toFixed(2)} | MaxDD: $${nv.max_drawdown.toFixed(2)}`,
+        },
+        {
+          label: "AS Max Drawdown",
+          val: `$${mm.max_drawdown.toFixed(2)}`,
+          cls: "amber",
+          sub: `TW |q|: ${mm.time_weighted_abs_inventory.toFixed(2)} vs Naive ${nv.time_weighted_abs_inventory.toFixed(2)}`,
+        },
+        {
+          label: "Fill Ratio & Markout",
+          val: `${(mm.fill_ratio * 100).toFixed(1)}%`,
+          cls: "teal",
+          sub: `h1/h5/h20: ${mm.markout_ticks.h1 ?? "-"} / ${mm.markout_ticks.h5 ?? "-"} / ${mm.markout_ticks.h20 ?? "-"}`,
+        },
+        {
+          label: "Latency & Throughput",
+          val: `${mm.decision_latency_us_p50.toFixed(1)} us`,
+          cls: "",
+          sub: `p99: ${mm.decision_latency_us_p99.toFixed(1)} us | ${(mm.events_per_sec / 1000).toFixed(1)}k ev/s`,
+        },
+        {
+          label: "Accounting Error",
+          val: mm.max_accounting_error.toExponential(1),
+          cls: "pos",
+          sub: `Fills: ${mm.filled_qty} / ${mm.submitted_qty}`,
+        },
+      ];
+      el("kpiStrip").innerHTML = items.map((x) => `
+        <div class="kpi">
+          <div class="k-label">${x.label}</div>
+          <div class="k-val ${x.cls}">${x.val}</div>
+          <div class="k-sub">${x.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderLadder(cur) {
+      el("ladder").innerHTML = `
+        <div class="ladder-box">
+          <div class="ladder-row"><span>AS Ask</span><span class="neg">${cur.mm_ask ?? "-"} (${cur.mm_ask_qty})</span></div>
+          <div class="ladder-row"><span>AS Bid</span><span class="pos">${cur.mm_bid ?? "-"} (${cur.mm_bid_qty})</span></div>
+          <div class="ladder-row"><span>P_micro</span><span class="teal">${cur.micro ?? "-"}</span></div>
+          <div class="ladder-row"><span>Res r_t</span><span>${cur.res ?? "-"}</span></div>
+          <div class="ladder-row"><span>Spread δ_t</span><span>${cur.delta ?? "-"}</span></div>
+        </div>
+        <div class="ladder-box">
+          <div class="ladder-row"><span>Book BBO</span><span>${cur.bb ?? "-"} / ${cur.ba ?? "-"}</span></div>
+          <div class="ladder-row"><span>Naive Q</span><span>${cur.naive_bid ?? "-"} / ${cur.naive_ask ?? "-"}</span></div>
+          <div class="ladder-row"><span>Fair Val</span><span class="amber">${cur.fv}</span></div>
+          <div class="ladder-row"><span>VPIN / Tox</span><span>${cur.vpin.toFixed(2)} / ${cur.tox.toFixed(2)}</span></div>
+          <div class="ladder-row"><span>Hawkes Δλ</span><span>${cur.hawkes_diff.toFixed(2)}</span></div>
+        </div>
+      `;
+    }
+
+    function drawAxes(ctx, w, h, yMin, yMax, pad = { l: 48, r: 12, t: 12, b: 22 }) {
+      ctx.strokeStyle = "#1f2a3f";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#8b9bb4";
+      ctx.font = "11px ui-monospace, monospace";
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const y = pad.t + (h - pad.t - pad.b) * frac;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(w - pad.r, y);
+        ctx.stroke();
+        const val = yMax - (yMax - yMin) * frac;
+        ctx.fillText(val.toFixed(1), 4, y + 4);
+      }
+      return pad;
+    }
+
+    function renderPriceChart(slice) {
+      const { ctx, w, h } = sizeCanvas(el("priceCanvas"));
+      ctx.clearRect(0, 0, w, h);
+      const vals = [];
+      for (const r of slice) {
+        if (r.fv != null) vals.push(r.fv);
+        if (r.micro != null) vals.push(r.micro);
+        if (r.mm_bid != null) vals.push(r.mm_bid);
+        if (r.mm_ask != null) vals.push(r.mm_ask);
+      }
+      const yMin = (vals.length ? Math.min(...vals) : 995) - 2;
+      const yMax = (vals.length ? Math.max(...vals) : 1005) + 2;
+      const pad = drawAxes(ctx, w, h, yMin, yMax);
+      const n = Math.max(1, data.trace.length - 1);
+      const xOf = (i) => pad.l + (i / n) * (w - pad.l - pad.r);
+      const yOf = (v) => pad.t + ((yMax - v) / Math.max(1e-6, yMax - yMin)) * (h - pad.t - pad.b);
+
+      // AS Bid/Ask band
+      ctx.fillStyle = "rgba(45, 212, 191, 0.14)";
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < slice.length; i++) {
+        const r = slice[i];
+        if (r.mm_ask == null) continue;
+        const x = xOf(r.t), y = yOf(r.mm_ask);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      for (let i = slice.length - 1; i >= 0; i--) {
+        const r = slice[i];
+        if (r.mm_bid == null) continue;
+        ctx.lineTo(xOf(r.t), yOf(r.mm_bid));
+      }
+      if (started) { ctx.closePath(); ctx.fill(); }
+
+      // Latent fair value
+      drawLine(ctx, slice, (r) => r.fv, xOf, yOf, "#f59e0b", 1.6);
+      // Microprice
+      drawLine(ctx, slice, (r) => r.micro, xOf, yOf, "#38bdf8", 1.5);
+      // AS quotes
+      drawLine(ctx, slice, (r) => r.mm_bid, xOf, yOf, "#2dd4bf", 1.0);
+      drawLine(ctx, slice, (r) => r.mm_ask, xOf, yOf, "#2dd4bf", 1.0);
+
+      // Prints (sample markers cleanly)
+      for (const r of slice) {
+        for (const p of r.prints) {
+          ctx.fillStyle = p[0] === "BUY" ? "rgba(34,197,94,0.8)" : "rgba(251,113,133,0.8)";
+          ctx.beginPath();
+          ctx.arc(xOf(r.t), yOf(p[1]), 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function renderEquityChart(slice) {
+      const { ctx, w, h } = sizeCanvas(el("eqCanvas"));
+      ctx.clearRect(0, 0, w, h);
+      const vals = [0];
+      for (const r of slice) { vals.push(r.mm_eq, r.naive_eq); }
+      const yMin = Math.min(...vals) - 1;
+      const yMax = Math.max(...vals) + 1;
+      const pad = drawAxes(ctx, w, h, yMin, yMax);
+      const n = Math.max(1, data.trace.length - 1);
+      const xOf = (i) => pad.l + (i / n) * (w - pad.l - pad.r);
+      const yOf = (v) => pad.t + ((yMax - v) / Math.max(1e-6, yMax - yMin)) * (h - pad.t - pad.b);
+
+      drawLine(ctx, slice, (r) => r.naive_eq, xOf, yOf, "#fb7185", 1.6);
+      drawLine(ctx, slice, (r) => r.mm_eq, xOf, yOf, "#22c55e", 2.0);
+    }
+
+    function renderInvChart(slice) {
+      const { ctx, w, h } = sizeCanvas(el("invCanvas"));
+      ctx.clearRect(0, 0, w, h);
+      const qMax = data.q_max || 20;
+      const pad = drawAxes(ctx, w, h, -qMax - 2, qMax + 2);
+      const n = Math.max(1, data.trace.length - 1);
+      const xOf = (i) => pad.l + (i / n) * (w - pad.l - pad.r);
+      const yOf = (v) => pad.t + ((qMax + 2 - v) / (2 * (qMax + 2))) * (h - pad.t - pad.b);
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#f59e0b";
+      for (const rail of [qMax, -qMax]) {
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yOf(rail));
+        ctx.lineTo(w - pad.r, yOf(rail));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawLine(ctx, slice, (r) => r.naive_inv, xOf, yOf, "#fb7185", 1.5);
+      drawLine(ctx, slice, (r) => r.mm_inv, xOf, yOf, "#2dd4bf", 2.0);
+    }
+
+    function renderToxChart(slice) {
+      const { ctx, w, h } = sizeCanvas(el("toxCanvas"));
+      ctx.clearRect(0, 0, w, h);
+      const pad = drawAxes(ctx, w, h, 0, 1.0, { l: 36, r: 8, t: 8, b: 14 });
+      const n = Math.max(1, data.trace.length - 1);
+      const xOf = (i) => pad.l + (i / n) * (w - pad.l - pad.r);
+      const yOf = (v) => pad.t + (1 - v) * (h - pad.t - pad.b);
+      drawLine(ctx, slice, (r) => r.vpin, xOf, yOf, "#a78bfa", 1.4);
+      drawLine(ctx, slice, (r) => r.tox, xOf, yOf, "#f59e0b", 1.8);
+    }
+
+    function drawLine(ctx, slice, getter, xOf, yOf, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      let started = false;
+      for (const r of slice) {
+        const v = getter(r);
+        if (v == null) { started = false; continue; }
+        const x = xOf(r.t), y = yOf(v);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    window.addEventListener("resize", renderAll);
+    runSimulation();
+  </script>
+</body>
+</html>

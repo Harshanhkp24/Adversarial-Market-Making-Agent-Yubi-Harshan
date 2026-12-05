@@ -1,0 +1,16 @@
+FROM python:3.12.7-slim
+
+WORKDIR /opt/yubi-challenge-market-maker
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/opt/yubi-challenge-market-maker/src
+
+COPY requirements.lock ./
+RUN pip install --no-cache-dir -r requirements.lock
+
+COPY pyproject.toml run.py Makefile README.md SUBMISSION.md ./
+COPY src ./src
+COPY tests ./tests
+
+CMD ["python", "run.py"]
