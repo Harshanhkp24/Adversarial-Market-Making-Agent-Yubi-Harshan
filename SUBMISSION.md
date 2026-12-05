@@ -2,7 +2,7 @@
 
 - **Candidate:** Harshan Kumar Potti (`VIT Bhopal university | 23BAI10451`)
 - **Repository:** [https://github.com/Harshanhkp24/Adversarial-Market-Making-Agent-Yubi-Harshan](https://github.com/Harshanhkp24/Adversarial-Market-Making-Agent-Yubi-Harshan)
-- **Target Commit Hash:** `PENDING_FREEZE_SHA`
+- **Target Commit Hash:** `4d660f1`
 - **Runtime:** Python `3.12.7` (`python:3.12.7-slim`), `numpy==2.3.4`, `pytest==8.3.4` (`requirements.lock`)
 - **Build & Run:** `docker build -t yubi-mm . && docker run --rm yubi-mm`
 
