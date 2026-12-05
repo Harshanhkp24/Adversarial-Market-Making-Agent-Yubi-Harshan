@@ -1,82 +1,91 @@
-# Adversarial Market-Making Agent
+﻿# Adversarial Market-Making Agent
 
 A deterministic market-making simulation built for **Problem 3: Adversarial Market-Making Agent** in the Yubi Engineering Campus Challenge. It models a limit order book, a risk-gated quoting agent, and adversarial order flow across calm, price-jump, and toxic-market scenarios.
 
-## Requirements
+## Start in the repository root
 
-- Python 3.12 or Docker
-- `make` for the local one-command run (optional)
+Run the commands below from the cloned repository's top-level folder. This is the folder containing `Dockerfile`, `run.py`, and this `README.md`. Do not `cd` into a nested project folder.
 
-Dependencies are pinned in [`requirements.lock`](requirements.lock). The Docker image uses `python:3.12.7-slim`.
+In PowerShell, move to your clone's folder (adjust the path if needed):
 
-## Run the full submission
-
-From the repository root, run this single command:
-
-```bash
-docker build -t yubi-mm . && docker run --rm yubi-mm
+```powershell
+Set-Location -LiteralPath 'C:\path\to\Adversarial-Market-Making-Agent-Yubi-Harshan'
+Get-Location
+Test-Path .\Dockerfile
 ```
 
-This builds the image, runs the automated invariant tests, then runs the seeded `calm`, `jump`, and `toxic` simulations and prints metrics. Docker is the recommended route because it uses the pinned Python version and dependencies.
+`Test-Path` should print `True`. Docker Desktop must be running for Docker commands.
 
-Alternatively, with Python 3.12 and `make` installed:
+## Run the full submission with Docker
 
-```bash
-make run
+Run these as two separate commands. Keeping them separate also works in Windows PowerShell 5.1, which does not support `&&` as a command separator.
+
+```powershell
+docker build -t yubi-mm .
 ```
 
-Or run locally in a virtual environment:
+After the build completes:
 
-```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+```powershell
+docker run --rm yubi-mm
+```
+
+The container runs the automated invariant tests, then runs the seeded `calm`, `jump`, and `toxic` simulations and prints metrics. The image uses Python `3.12.7` and pinned dependencies from [`requirements.lock`](requirements.lock).
+
+## Run locally with Python
+
+Install Python 3.12, then create and activate a virtual environment from the repository root:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.lock
 python run.py
 ```
 
+`python run.py` runs the tests and seeded simulations. You do not need GNU Make for this workflow. On macOS/Linux, create the environment with `python3.12 -m venv .venv` and activate it with `source .venv/bin/activate` before running the pip and Python commands above.
+
 ## View the interactive frontend
 
-The dashboard is part of the project. It lets a reviewer choose a scenario and watch the simulated market and agent behavior in a browser.
+The dashboard lets you select a scenario and inspect the simulated market and agent behavior in a browser.
 
-With Python dependencies installed, run this from the repository root:
+With Python dependencies installed, start it from the repository root:
 
-```bash
+```powershell
 python run_ui.py
 ```
 
-Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) if it does not open automatically. Keep the terminal running while using the dashboard; press `Ctrl+C` to stop it.
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Keep the terminal open while using the dashboard; press `Ctrl+C` to stop the server.
 
-To view it in Docker, first build the image using the full submission command above, then run:
+To run the dashboard in Docker, build the image as shown above, then run:
 
-```bash
+```powershell
 docker run --rm -p 8765:8765 yubi-mm python run_ui.py --host 0.0.0.0 --no-browser
 ```
 
-Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in the host browser. The container command overrides the default test-and-tournament run and serves the frontend until stopped.
+Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in your browser. This command serves the frontend instead of running the default tests and tournament.
 
 ## Other useful commands
 
 Run only the test suite:
 
-```bash
+```powershell
 python -m pytest -q
 ```
 
 Replay the included sample historical tape:
 
-```bash
-make replay
+```powershell
+python -c "import sys; sys.path.insert(0, 'src'); from mm.cli import main; raise SystemExit(main(['--replay', 'tests/fixtures/replay_ok.csv']))"
 ```
 
-Replay is opt-in and is not part of the default run.
+Historical replay is opt-in and is not part of the default run.
 
 ## What the system covers
 
 - FIFO matching with integer-tick prices and an explicit order lifecycle.
 - A causal agent interface that separates public book information from latent information given to the informed simulated trader.
-- Avellaneda–Stoikov style quotes adjusted for inventory, volatility, order-flow toxicity, and marked Hawkes intensities.
+- Avellaneda-Stoikov style quotes adjusted for inventory, volatility, order-flow toxicity, and marked Hawkes intensities.
 - Risk checks at order submission and activation, including open-order reservations and position limits.
 - Deterministic seeded adversaries and scenario metrics.
 - Decimal tick conversion and sequence-gap-safe CSV replay.
@@ -87,14 +96,14 @@ See [`SUBMISSION.md`](SUBMISSION.md) for the technical report, assumptions, benc
 
 ```text
 .
-├── Dockerfile
-├── Makefile
-├── README.md
-├── SUBMISSION.md
-├── pyproject.toml
-├── requirements.lock
-├── run.py
-├── run_ui.py    # launches the interactive dashboard
-├── src/mm/       # simulation, strategy, risk, replay, and UI
-└── tests/        # automated tests and replay fixtures
+|-- Dockerfile
+|-- Makefile
+|-- README.md
+|-- SUBMISSION.md
+|-- pyproject.toml
+|-- requirements.lock
+|-- run.py
+|-- run_ui.py
+|-- src/mm/       # simulation, strategy, risk, replay, and UI
+`-- tests/        # automated tests and replay fixtures
 ```
