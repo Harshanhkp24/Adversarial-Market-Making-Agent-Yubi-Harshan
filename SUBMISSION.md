@@ -3,7 +3,7 @@
 Candidate Name: Harshan Kumar Potti
 Institution & Roll Identifier: VIT Bhopal university | 23BAI10451
 GitHub Repository Link: https://github.com/Harshanhkp24/Adversarial-Market-Making-Agent-Yubi-Harshan
-Target Commit Hash: `5adf064`
+Target Commit Hash: `863bf27`
 
 ## 1. Problem Definition
 
