@@ -24,15 +24,15 @@ From the repository root, with Docker Desktop running, run this in Windows Power
 ./start.ps1
 ```
 
-It builds the pinned Python `3.12.7` image, starts the web dashboard in Docker, waits for it to respond, and opens it in your browser. The dashboard automatically runs the full 1,500-step `jump` scenario (seed 202) and presents the metrics and charts. Use the controls to switch scenarios or rerun with different settings. Docker Desktop must be running. To stop the container, run `docker stop yubi-mm-desk`.
+It builds the pinned Python `3.12.7` image, runs the invariant tests and seeded tournament to completion, then starts the web dashboard in Docker, waits for it to respond, and opens it in your browser. The dashboard automatically runs the full 1,500-step `jump` scenario (seed 202) and presents metrics and charts. Use its controls to switch scenarios or rerun with different settings. Docker Desktop must be running. To stop the dashboard container, run `docker stop yubi-mm-desk`.
 
-For macOS/Linux, build and run the dashboard with:
+The default image command runs tests and the seeded tournament, prints JSON, and exits:
 
 ```bash
-docker build -t yubi-mm . && docker run --rm -p 8765:8765 yubi-mm
+docker build -t yubi-mm . && docker run --rm yubi-mm
 ```
 
-Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in your browser.
+To also start the dashboard on macOS/Linux, run `docker run --rm -p 8765:8765 yubi-mm python run_ui.py --host 0.0.0.0 --no-browser`, then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in your browser.
 
 If Docker Desktop reports that Virtual Machine Platform is not enabled, Docker cannot start on that Windows installation until the Windows feature is enabled and the machine is restarted. To run without Docker, use the Python setup below; `python run.py` runs the tests and simulation directly.
 ## Run locally with Python
@@ -50,7 +50,7 @@ python run.py
 
 ## View the interactive frontend
 
-The dashboard is the default Docker output. To launch it directly from a Python checkout, run `python run_ui.py` and open the local URL it prints.
+To launch the dashboard directly from a Python checkout, run `python run_ui.py` and open the local URL it prints.
 
 With Python dependencies installed, start it from the repository root:
 

@@ -14,4 +14,4 @@ COPY src ./src
 COPY tests ./tests
 
 EXPOSE 8765
-CMD ["python", "run_ui.py", "--host", "0.0.0.0", "--no-browser"]
+CMD ["python", "run.py"]
