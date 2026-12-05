@@ -1,4 +1,4 @@
-﻿# Adversarial Market-Making Agent
+# Adversarial Market-Making Agent
 
 A deterministic market-making simulation built for **Problem 3: Adversarial Market-Making Agent** in the Yubi Engineering Campus Challenge. It models a limit order book, a risk-gated quoting agent, and adversarial order flow across calm, price-jump, and toxic-market scenarios.
 
@@ -16,22 +16,23 @@ Test-Path .\Dockerfile
 
 `Test-Path` should print `True`. Docker Desktop must be running for Docker commands.
 
-## Run the full submission with Docker
+## One-command run (assignment requirement)
 
-Run these as two separate commands. Keeping them separate also works in Windows PowerShell 5.1, which does not support `&&` as a command separator.
-
-```powershell
-docker build -t yubi-mm .
-```
-
-After the build completes:
+From the repository root, with Docker Desktop running, copy and run this single line in Windows PowerShell:
 
 ```powershell
-docker run --rm yubi-mm
+docker build -t yubi-mm .; if ($LASTEXITCODE -eq 0) { docker run --rm yubi-mm }
 ```
 
-The container runs the automated invariant tests, then runs the seeded `calm`, `jump`, and `toxic` simulations and prints metrics. The image uses Python `3.12.7` and pinned dependencies from [`requirements.lock`](requirements.lock).
+It builds the pinned Python `3.12.7` image, runs the automated invariant tests, then executes the seeded `calm`, `jump`, and `toxic` simulations and prints metrics. The full test-and-simulation run completes well within the assignment's three-minute limit on the development environment; Docker image build time depends on the machine and network.
 
+On macOS/Linux, the equivalent one-line command is:
+
+```bash
+docker build -t yubi-mm . && docker run --rm yubi-mm
+```
+
+If Docker Desktop reports that Virtual Machine Platform is not enabled, Docker cannot start on that Windows installation until the Windows feature is enabled and the machine is restarted. To run without Docker, use the Python setup below; `python run.py` runs the tests and simulation directly.
 ## Run locally with Python
 
 Install Python 3.12, then create and activate a virtual environment from the repository root:
