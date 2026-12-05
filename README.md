@@ -36,21 +36,33 @@ python -m pip install -r requirements.lock
 python run.py
 ```
 
-## Useful commands
+## View the interactive frontend
+
+The dashboard is part of the project. It lets a reviewer choose a scenario and watch the simulated market and agent behavior in a browser.
+
+With Python dependencies installed, run this from the repository root:
+
+```bash
+python run_ui.py
+```
+
+Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) if it does not open automatically. Keep the terminal running while using the dashboard; press `Ctrl+C` to stop it.
+
+To view it in Docker, first build the image using the full submission command above, then run:
+
+```bash
+docker run --rm -p 8765:8765 yubi-mm python run_ui.py --host 0.0.0.0 --no-browser
+```
+
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in the host browser. The container command overrides the default test-and-tournament run and serves the frontend until stopped.
+
+## Other useful commands
 
 Run only the test suite:
 
 ```bash
 python -m pytest -q
 ```
-
-Run the optional interactive dashboard:
-
-```bash
-python -c "import sys; sys.path.insert(0, 'src'); from mm.cli import main; raise SystemExit(main(['--ui']))"
-```
-
-The UI is served locally at `http://127.0.0.1:8765/`. For a local source checkout, set `PYTHONPATH=src` before that command (PowerShell: `$env:PYTHONPATH='src'`; macOS/Linux: `PYTHONPATH=src python -c "import sys; sys.path.insert(0, 'src'); from mm.cli import main; raise SystemExit(main(['--ui']))"`).
 
 Replay the included sample historical tape:
 
@@ -82,6 +94,7 @@ See [`SUBMISSION.md`](SUBMISSION.md) for the technical report, assumptions, benc
 ├── pyproject.toml
 ├── requirements.lock
 ├── run.py
+├── run_ui.py    # launches the interactive dashboard
 ├── src/mm/       # simulation, strategy, risk, replay, and UI
 └── tests/        # automated tests and replay fixtures
 ```

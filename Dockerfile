@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.lock
 
-COPY pyproject.toml run.py Makefile README.md SUBMISSION.md ./
+COPY pyproject.toml run.py run_ui.py Makefile README.md SUBMISSION.md ./
 COPY src ./src
 COPY tests ./tests
 

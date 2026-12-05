@@ -75,6 +75,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=8765,
         help="Port for --ui dashboard (default: 8765).",
     )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Interface for --ui (default: 127.0.0.1; use 0.0.0.0 in a container).",
+    )
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Do not open a browser automatically (useful in a container).",
+    )
     return parser
 
 
@@ -85,7 +95,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.ui:
         from mm.ui import serve
 
-        return serve(port=args.port)
+        return serve(host=args.host, port=args.port, open_browser=not args.no_browser)
 
     if args.replay is not None:
         converter = TickConverter(args.tick_size)
