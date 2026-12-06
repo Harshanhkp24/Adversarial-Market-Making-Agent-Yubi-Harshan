@@ -205,12 +205,30 @@
     .amber { color: var(--amber); }
     .teal { color: var(--teal); }
   </style>
+  <style>
+    :root{color-scheme:dark;--bg:#090d12;--panel:#111922;--panel-2:#17232c;--border:#273641;--text:#edf4f6;--muted:#93a4af;--emerald:#48d7a2;--teal:#60c8e8;--amber:#ffc36b;--coral:#ff7185;--sky:#65c8ed;--violet:#b2a0ff;--radius:14px}
+    body{background:radial-gradient(ellipse at 82% -10%,rgba(30,112,88,.2),transparent 38%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;letter-spacing:.005em}
+    header{display:grid;grid-template-columns:1fr;gap:20px;padding:24px max(22px,calc((100vw - 1500px)/2));background:rgba(9,13,18,.9);border-bottom:1px solid rgba(120,149,165,.16)}
+    .brand{flex-direction:row;align-items:center;gap:14px}.brand:before{content:"MM";width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#1d755c,#173b3a);color:#8af0c4;font-size:14px;font-weight:750;letter-spacing:.04em;box-shadow:inset 0 1px rgba(255,255,255,.18)}.brand h1{font-size:18px;letter-spacing:-.035em}.brand span{font-size:12px;margin-top:5px}
+    .controls{display:grid;grid-template-columns:repeat(5,minmax(90px,1fr)) auto;gap:12px;align-items:end;padding:16px;background:linear-gradient(145deg,#121c25,#0f171f);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 16px 40px rgba(0,0,0,.18)}
+    label.ctrl{font-size:11px;font-weight:600;gap:7px;color:#a9bac3;min-width:0}select,input[type="number"]{width:100%;height:40px;background:#0b1218;border:1px solid #2b3b46;border-radius:9px;padding:0 11px;font:inherit;color:var(--text);outline:none}select:focus,input[type="number"]:focus{border-color:#48ad86;box-shadow:0 0 0 3px rgba(72,215,162,.11)}
+    #runBtn{grid-column:6;grid-row:1;height:40px;background:linear-gradient(135deg,#208a68,#176b60);border-color:#39a980;border-radius:9px;box-shadow:0 5px 16px rgba(18,129,94,.2)}
+    #replayFile{height:40px;width:100%;max-width:100%;font-size:11px;color:#b8c5cc;background:#0b1218;border:1px dashed #40525e;border-radius:9px;padding:6px}#replayFile::file-selector-button{border:0;border-radius:6px;padding:5px 9px;margin-right:7px;background:#263a3e;color:#d7eee6;font-weight:600;cursor:pointer}#tickSize{height:40px}
+    .controls>label:nth-of-type(6){grid-column:1 / span 3;grid-row:2}.controls>label:nth-of-type(7){grid-column:4;grid-row:2}#replayBtn{grid-column:5 / span 2;grid-row:2;height:40px;border-radius:9px;background:#17262c;border-color:#34544e;color:#a8ebce}
+    button{background:var(--panel-2);border:1px solid #344650;border-radius:9px;padding:8px 13px;font:600 12px ui-sans-serif,system-ui,sans-serif;color:var(--text);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}button:hover{background:#22343b;border-color:#527078;transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+    .playback{max-width:1500px;margin:18px auto 0;padding:11px 14px;background:linear-gradient(145deg,#121c25,#0f171f);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.16)}.playback button{height:33px;padding:0 11px}.playback label{font-size:11px!important;color:var(--muted)}.playback select{height:auto;width:auto;padding:6px;border-radius:7px}.scrubber-wrap{font-size:11px;font-variant-numeric:tabular-nums}.scrubber-wrap input{accent-color:var(--emerald)}
+    main{max-width:1500px;margin:0 auto;padding:16px 0 48px;gap:14px}.kpi-strip{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.kpi,.card{background:linear-gradient(145deg,rgba(18,27,36,.98),rgba(14,21,29,.98));border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 14px 38px rgba(0,0,0,.16)}.kpi{padding:15px 17px;position:relative;overflow:hidden}.kpi:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,#38b98a,transparent)}.kpi .k-label{font-size:11px;font-weight:550}.kpi .k-val{font-size:23px;letter-spacing:-.04em;margin-top:5px}.kpi .k-sub{font-size:11px;color:#82939e;margin-top:5px}.card{padding:16px;gap:13px}.card-head{font-size:13px;letter-spacing:-.01em}.legend{font-size:10px;gap:12px}.dot{width:7px;height:7px}canvas{height:250px;background:linear-gradient(180deg,#0b1117,#0b1015);border:1px solid rgba(38,51,64,.55);border-radius:10px}.ladder{gap:9px;font-size:11px}.ladder-box{background:#0b1117;border:1px solid rgba(38,51,64,.8);border-radius:10px;padding:10px 12px}.ladder-row{padding:5px 0}
+    #replayResult{gap:10px}#replayResult .card-head{font-size:15px}#replayResult p{margin:0;color:#c0cdd3}#replayResult p:last-child{border-top:1px solid var(--border);padding-top:12px;margin-top:3px;color:var(--muted)!important;font-size:12px}
+    @media(max-width:1548px){.playback,main{margin-left:24px;margin-right:24px}}
+    @media(max-width:1100px){header{padding:20px 22px}.playback,main{margin-left:22px;margin-right:22px}.controls{grid-template-columns:repeat(3,minmax(90px,1fr)) auto}.controls>label:nth-of-type(1){grid-column:1;grid-row:1}.controls>label:nth-of-type(2){grid-column:2;grid-row:1}.controls>label:nth-of-type(3){grid-column:3;grid-row:1}.controls>label:nth-of-type(4){grid-column:1;grid-row:2}.controls>label:nth-of-type(5){grid-column:2;grid-row:2}.controls>label:nth-of-type(6){grid-column:1 / span 2;grid-row:3}.controls>label:nth-of-type(7){grid-column:3;grid-row:3}#replayBtn{grid-column:4;grid-row:3}#runBtn{grid-column:4;grid-row:1}.span-8,.span-4{grid-column:span 12}}
+    @media(max-width:700px){header{padding:17px 14px;gap:15px}.brand h1{font-size:15px}.brand span{font-size:10px}.brand:before{width:39px;height:39px;flex:0 0 39px}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}.controls>label:nth-of-type(6){grid-column:1 / span 2;grid-row:4}.controls>label:nth-of-type(7){grid-column:1;grid-row:5}#runBtn{grid-column:2;grid-row:3}#replayBtn{grid-column:2;grid-row:5}.controls>label:nth-of-type(5){grid-column:1;grid-row:3}.controls>label:nth-of-type(4){grid-column:2;grid-row:2}.controls>label:nth-of-type(3){grid-column:1;grid-row:2}.controls>label:nth-of-type(2){grid-column:2;grid-row:1}.controls>label:nth-of-type(1){grid-column:1;grid-row:1}.playback,main{margin-left:12px;margin-right:12px}.playback{gap:6px;padding:9px}.playback button{padding:0 8px}.scrubber-wrap{flex-basis:100%;order:2}.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi .k-val{font-size:19px}.span-6{grid-column:span 12}.legend{display:none}.ladder{grid-template-columns:1fr}canvas{height:220px}}
+  </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>YUBI PROBLEM 3 // ADVERSARIAL MARKET-MAKING DESK</h1>
-      <span>Harshan Kumar Potti (VIT Bhopal | 23BAI10451) — Microprice + O(1) Hawkes + VPIN ASQuoter vs NaiveMM</span>
+      <h1>Market Maker Strategy Lab</h1>
+      <span>ADVERSARIAL MARKET-MAKING DESK · Synthetic simulation and historical market replay</span>
     </div>
     <div class="controls">
       <label class="ctrl">Regime
@@ -233,10 +251,17 @@
         <input id="qmax" type="number" value="20" min="2" max="100" />
       </label>
       <button id="runBtn" class="primary">Run Simulation</button>
+      <label class="ctrl">Historical market data · CSV
+        <input id="replayFile" type="file" accept=".csv,text/csv" />
+      </label>
+      <label class="ctrl">Price tick size
+        <input id="tickSize" type="number" value="0.01" min="0.00000001" step="any" />
+      </label>
+      <button id="replayBtn">Replay market data</button>
     </div>
   </header>
 
-  <div class="playback">
+  <div class="playback" id="playback">
     <button id="playBtn">Play</button>
     <button id="stepBtn">Step +1</button>
     <button id="resetBtn">Reset t=0</button>
@@ -259,6 +284,7 @@
 
   <main>
     <section class="kpi-strip" id="kpiStrip"></section>
+    <section class="card span-12" id="replayResult" style="display:none"></section>
 
     <section class="card span-8">
       <div class="card-head">
@@ -322,6 +348,9 @@
 
     async function runSimulation() {
       stopPlay();
+      document.querySelectorAll("main > .card:not(#replayResult)").forEach((node) => node.style.display = "flex");
+      el("replayResult").style.display = "none";
+      el("playback").style.display = "flex";
       const params = new URLSearchParams({
         scenario: el("scenario").value,
         seed: el("seed").value,
@@ -343,6 +372,55 @@
         el("runBtn").textContent = "Run Simulation";
         el("runBtn").disabled = false;
       }
+    }
+
+    async function runReplay() {
+      const file = el("replayFile").files[0];
+      if (!file) { alert("Choose a CSV file first."); return; }
+      stopPlay();
+      const btn = el("replayBtn");
+      btn.disabled = true;
+      btn.textContent = "Replaying...";
+      try {
+        const params = new URLSearchParams({
+          tick_size: el("tickSize").value,
+          q_max: el("qmax").value,
+          delay_steps: el("delay").value,
+        });
+        const res = await fetch("/api/replay?" + params.toString(), {
+          method: "POST",
+          headers: { "Content-Type": "text/csv; charset=utf-8" },
+          body: await file.text(),
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || "Replay failed.");
+        data = payload;
+        document.querySelectorAll("main > .card:not(#replayResult)").forEach((node) => node.style.display = "none");
+        el("replayResult").style.display = "flex";
+        el("playback").style.display = "none";
+        el("replayResult").innerHTML = `<div class="card-head">Historical CSV Replay</div>
+          <p>${payload.processed_events} events processed; stream ${payload.stream_valid ? "valid" : "halted"} (${payload.stop_reason}).</p>
+          <p>ASQuoter P&amp;L: $${payload.mm.terminal_pnl.toFixed(2)} · Sharpe: ${payload.mm.per_step_sharpe.toFixed(3)} · Max drawdown: $${payload.mm.max_drawdown.toFixed(2)} · Fills: ${payload.mm.fill_count} (${payload.mm.filled_qty} units) · Fill ratio: ${(payload.mm.fill_ratio * 100).toFixed(1)}%</p>
+          <p>Markout h1/h5/h20 (ticks): ${payload.mm.markout_ticks.h1 ?? "-"} / ${payload.mm.markout_ticks.h5 ?? "-"} / ${payload.mm.markout_ticks.h20 ?? "-"}. Queue haircut: ${payload.model_assumptions.queue_haircut}.</p>
+          <p style="color:var(--muted)">Replay uses historical trades and an estimated queue position; results depend on these fill assumptions.</p>`;
+        renderReplayKpis(payload.mm);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Replay market data";
+      }
+    }
+
+    function renderReplayKpis(mm) {
+      const items = [
+        ["Replay P&amp;L", `$${mm.terminal_pnl.toFixed(2)}`, mm.terminal_pnl >= 0 ? "pos" : "neg", "Historical replay estimate"],
+        ["Sharpe", mm.per_step_sharpe.toFixed(3), "", "Per-step; not annualized"],
+        ["Max drawdown", `$${mm.max_drawdown.toFixed(2)}`, "amber", `Time weighted |q|: ${mm.time_weighted_abs_inventory.toFixed(2)}`],
+        ["Fill activity", `${mm.fill_count} fills`, "teal", `${mm.filled_qty} / ${mm.submitted_qty} units filled · ${(mm.fill_ratio * 100).toFixed(1)}%`],
+        ["Markout h1/h5/h20", `${mm.markout_ticks.h1 ?? "-"} / ${mm.markout_ticks.h5 ?? "-"} / ${mm.markout_ticks.h20 ?? "-"}`, "", "Ticks; negative can indicate adverse selection"],
+      ];
+      el("kpiStrip").innerHTML = items.map(([label, val, cls, sub]) => `<div class="kpi"><div class="k-label">${label}</div><div class="k-val ${cls}">${val}</div><div class="k-sub">${sub}</div></div>`).join("");
     }
 
     function stopPlay() {
@@ -367,6 +445,7 @@
     }
 
     el("runBtn").addEventListener("click", runSimulation);
+    el("replayBtn").addEventListener("click", runReplay);
     el("playBtn").addEventListener("click", togglePlay);
     el("stepBtn").addEventListener("click", () => {
       stopPlay();

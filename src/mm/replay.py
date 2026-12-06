@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import math
 import time
 from collections import deque
@@ -68,28 +69,36 @@ def load_replay_csv(
     csv_path: str | Path, converter: TickConverter | None = None
 ) -> list[ReplayEvent]:
     conv = converter or TickConverter("0.01")
-    events: list[ReplayEvent] = []
     with Path(csv_path).open("r", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            etype = row["event_type"].strip().upper()
-            if etype not in ("L1", "L2", "TRADE"):
-                raise ValueError(f"Unsupported replay event_type: {etype!r}")
-            events.append(
-                ReplayEvent(
-                    ts_ns=int(row["ts_ns"].strip()),
-                    event_type=etype,
-                    seq=_opt_int(row.get("seq", "")),
-                    side=_opt_side(row.get("side", "")),
-                    price_ticks=_opt_ticks(row.get("price", ""), conv),
-                    size=_opt_int(row.get("size", "")),
-                    bid_price_ticks=_opt_ticks(row.get("bid_price", ""), conv),
-                    bid_size=_opt_int(row.get("bid_size", "")),
-                    ask_price_ticks=_opt_ticks(row.get("ask_price", ""), conv),
-                    ask_size=_opt_int(row.get("ask_size", "")),
-                    aggressor_side=_opt_side(row.get("aggressor_side", "")),
-                )
+        return load_replay_csv_text(fh.read(), conv)
+
+
+def load_replay_csv_text(csv_text: str, converter: TickConverter | None = None) -> list[ReplayEvent]:
+    """Parse normalized replay CSV text (also used by the dashboard upload endpoint)."""
+    conv = converter or TickConverter("0.01")
+    events: list[ReplayEvent] = []
+    reader = csv.DictReader(io.StringIO(csv_text))
+    if not reader.fieldnames or not {"ts_ns", "event_type"}.issubset(reader.fieldnames):
+        raise ValueError("CSV header must include ts_ns and event_type")
+    for row in reader:
+        etype = row["event_type"].strip().upper()
+        if etype not in ("L1", "L2", "TRADE"):
+            raise ValueError(f"Unsupported replay event_type: {etype!r}")
+        events.append(
+            ReplayEvent(
+                ts_ns=int(row["ts_ns"].strip()),
+                event_type=etype,
+                seq=_opt_int(row.get("seq", "") or ""),
+                side=_opt_side(row.get("side", "") or ""),
+                price_ticks=_opt_ticks(row.get("price", "") or "", conv),
+                size=_opt_int(row.get("size", "") or ""),
+                bid_price_ticks=_opt_ticks(row.get("bid_price", "") or "", conv),
+                bid_size=_opt_int(row.get("bid_size", "") or ""),
+                ask_price_ticks=_opt_ticks(row.get("ask_price", "") or "", conv),
+                ask_size=_opt_int(row.get("ask_size", "") or ""),
+                aggressor_side=_opt_side(row.get("aggressor_side", "") or ""),
             )
+        )
     return events
 
 

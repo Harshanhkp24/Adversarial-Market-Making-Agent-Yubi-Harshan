@@ -76,6 +76,8 @@ python -c "import sys; sys.path.insert(0, 'src'); from mm.cli import main; raise
 
 Historical replay is opt-in and is not part of the default run.
 
+The dashboard also accepts historical CSV files with **Run CSV Replay**. Choose a UTF-8 CSV, set its decimal tick size and risk controls, then upload it to the local dashboard. Uploads are limited to 20 MB and are processed in memory/temp storage for that request. Required columns are `ts_ns,event_type`; supported event types are `L1`, `L2`, and `TRADE`. L1 rows use `bid_price,bid_size,ask_price,ask_size`; L2 rows use `seq,side,price,size` (`side` is `BUY` or `SELL`, and size `0` removes a level); TRADE rows use `price,size,aggressor_side` (`BUY` or `SELL`). Prices are decimal strings in the configured tick size. `tests/fixtures/replay_ok.csv` is a sample. L2 sequence gaps stop replay and pull the agent's quotes. Replay reports are estimates because historical queue position and fills are modeled.
+
 ## What the system covers
 
 - FIFO matching with integer-tick prices and an explicit order lifecycle.
