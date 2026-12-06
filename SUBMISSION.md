@@ -3,7 +3,7 @@
 Candidate Name: Harshan Kumar Potti
 Institution & Roll Identifier: VIT Bhopal university | 23BAI10451
 GitHub Repository Link: https://github.com/Harshanhkp24/Adversarial-Market-Making-Agent-Yubi-Harshan
-Target Commit Hash: `863bf27`
+Target Commit Hash: `678cb96`
 
 ## 1. Problem Definition
 
@@ -11,19 +11,22 @@ Build a passive market maker that quotes both sides of a limit order book while 
 
 ## 2. Solution Approach with Use Case
 
-1. From the repository root, `docker build -t yubi-mm .` then `docker run --rm yubi-mm` runs tests and the seeded tournament.
-2. On Windows, `./start.ps1` builds, evaluates, launches the dashboard, and opens the browser. It defaults to jump seed 202 and 1,500 steps; controls change scenario, seed, delay, and inventory limit.
-3. Agents receive causal `BookView`, own fills, and step number. Only `InformedFlowAgent` sees latent fair value/drift. Fixed seeded RNG order enables repeatability; a passive-observer test checks invariance.
+The intended use is to evaluate a passive market maker in repeatable simulated regimes and inspect its behavior against a user-supplied historical event stream. The strategy is a fixed, parameterized Avellaneda–Stoikov-style quoter; replay does not train it or automatically search for profitable parameters. Neither workflow connects to a live venue.
+
+1. **Run the synthetic evaluation.** From the repository root, `docker build -t yubi-mm .` followed by `docker run --rm yubi-mm` runs the invariant tests and seeded calm, jump, and toxic scenarios, then prints JSON metrics. `python run.py` provides the same workflow in a local Python 3.12 environment.
+2. **Inspect a synthetic run.** On Windows, `./start.ps1` builds the image, runs the tests and seeded tournament, starts the dashboard, and opens it in a browser. The dashboard begins with jump seed 202 and 1,500 steps. Change scenario, seed, step count, simulated order delay, and inventory limit, then use playback to inspect quotes, prices, equity, inventory, and toxicity over time.
+3. **Evaluate historical data.** In the dashboard, choose a UTF-8 CSV, specify its decimal price tick size and risk limit, and select **Replay market data**. The upload path uses the same CSV parser and replay adapter as the CLI. The report includes processed-event/sequence status, P&L, per-step Sharpe, drawdown, fill events, filled units, fill ratio, and h1/h5/h20 markouts. From the repository root, the CLI alternative is `python -c "import sys; sys.path.insert(0, 'src'); from mm.cli import main; raise SystemExit(main(['--replay', 'path/to/data.csv', '--tick-size', '0.01', '--queue-haircut', '0.75']))"`.
+4. **Interpret the results as model estimates.** The market maker receives causal public `BookView` data, its own fills, and its step number. Only `InformedFlowAgent` in the synthetic environment sees latent fair value/drift. Seeded RNG order enables repeatability; the passive-observer test checks that observing the simulation does not change agent outcomes. Historical replay estimates queue position and passive fills, so it cannot establish live profitability.
 
 ## 3. User Interface Design
 
-The CLI prints JSON metrics. The UI (`run_ui.py` or `mm.cli --ui`) at `http://127.0.0.1:8765/` charts PnL, Sharpe, drawdown, fills, markouts, quotes, microprice, equity, inventory, and toxicity. Playback inspects individual steps; `start.ps1` opens it on Windows.
+The CLI prints JSON metrics. The **Market Maker Strategy Lab** UI (`run_ui.py` or `mm.cli --ui`) at `http://127.0.0.1:8765/` supports two workflows. Synthetic runs show summary metrics and playback charts for quotes, microprice, latent fair value, equity, inventory, and toxicity. Historical CSV replay accepts uploads up to 20 MB and presents a replay summary with fill count and quantity separately, fill ratio, drawdown, Sharpe, and markouts. Uploaded CSV text is parsed for the request and is not retained as a file. The historical replay view is a summary; it does not currently provide synthetic-style step playback charts.
 
 ## 4. System Architecture & Technical Approach
 
 `MatchingEngine` coordinates `OrderRegistry`, integer-tick FIFO `PriceTimeLOB` (`dict[int, deque]`), callbacks, latency, and metrics. Registry transitions use an O(1) live-ID index. `RiskGate` checks submission/activation and reserves inventory for resting orders. `LedgerMetrics` marks to uncrossed mid, last trade, or prior mark.
 
-`ASQuoter` uses spread-damped microprice and inventory reservation: `r = P_micro - qγσ²(T-t) + η(λbuy-λsell)`; half-spread includes volatility, liquidity, and VPIN terms. `MarkedHawkes` updates intensities in O(1); `ToxicityOFI` tracks OFI, volume-bucket VPIN, and markouts. Quotes use integer ticks and stay passive. Decimal conversion and CSV replay support L1/L2/trade events.
+`ASQuoter` uses spread-damped microprice and inventory reservation; half-spread includes volatility, liquidity, and VPIN terms. `MarkedHawkes` updates intensities in O(1); `ToxicityOFI` tracks OFI, volume-bucket VPIN, and markouts. Quotes use integer ticks and stay passive. Decimal conversion and CSV replay support L1/L2/trade events from both CLI and dashboard uploads. The replay adapter estimates queue-ahead size and applies a queue haircut; exact historical queue priority and hidden liquidity are unavailable from the supported input alone.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
