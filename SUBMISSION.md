@@ -1,9 +1,12 @@
 # Submission Header: Problem 3 - Adversarial Market-Making Agent
 
 Candidate Name: Harshan Kumar Potti
+
 Institution & Roll Identifier: VIT Bhopal university | 23BAI10451
+
 GitHub Repository Link: https://github.com/Harshanhkp24/Adversarial-Market-Making-Agent-Yubi-Harshan
-Target Commit Hash: `678cb96`
+
+Target Commit Hash: `3668053`
 
 ## 1. Problem Definition
 
